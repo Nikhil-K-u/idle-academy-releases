@@ -1,0 +1,29 @@
+# Pings the Idle Academy backend every 10 minutes so Render's free plan
+# doesn't put it to sleep (it sleeps after 15 idle minutes, which also drops
+# open game rooms). Runs here because Actions are free on public repos.
+#
+# Set the backend URL once: Settings -> Secrets and variables -> Actions ->
+# Variables -> BACKEND_URL = https://<your-service>.onrender.com
+# GitHub may start scheduled runs late, so an occasional nap can still happen.
+name: Keep backend awake
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping /health
+        env:
+          BACKEND_URL: ${{ vars.BACKEND_URL }}
+        run: |
+          if [ -z "$BACKEND_URL" ]; then
+            echo "::notice::BACKEND_URL variable not set yet, skipping"
+            exit 0
+          fi
+          # A sleeping service can take ~50s to wake, so allow up to 90s.
+          curl -fsS --max-time 90 --retry 2 --retry-delay 5 "${BACKEND_URL%/}/health"

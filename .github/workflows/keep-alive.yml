@@ -1,4 +1,4 @@
-# Pings the Idle Academy backend every 10 minutes so Render's free plan
+# Pings the Idle Academy backend every 13 minutes so Render's free plan
 # doesn't put it to sleep (it sleeps after 15 idle minutes, which also drops
 # open game rooms). Runs here because Actions are free on public repos.
 #
@@ -9,7 +9,7 @@ name: Keep backend awake
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/13 * * * *'
   workflow_dispatch:
 
 jobs:
